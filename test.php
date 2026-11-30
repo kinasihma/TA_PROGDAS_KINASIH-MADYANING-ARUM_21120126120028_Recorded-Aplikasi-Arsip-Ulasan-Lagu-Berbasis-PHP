@@ -112,7 +112,7 @@
       ?>
     </div>
 
-    <div id="notebook">
+    <div class="notebook">
       <div class="panel-kanan">
         <form method="post" action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]);?>">
           <label>Masukkan Judul Lagu</label>
@@ -141,7 +141,6 @@
         </form>
       </div>
     </div>
-
   </div>
 
 </body>

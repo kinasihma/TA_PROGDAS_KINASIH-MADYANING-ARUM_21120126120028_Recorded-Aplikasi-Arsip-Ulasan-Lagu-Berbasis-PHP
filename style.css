@@ -11,27 +11,28 @@ body {
   width: 100vw;
   height: 100vh;
   margin: 0px;
+  padding: 0px;
   border: 2px solid #5a4332;
   background-image: url("assets/img/desk.jpg");
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
   display: grid;
-  gap: 4vw;
+  gap: 0vw;
   grid-template-columns: 1fr 1.25fr;
   align-items: start;
 }
 
 .panel-kiri {
   margin: 0;
-  width: 44vw;
-  height: 88vh;
+  width: 50vw;
+  height: 92vh;
   position: relative;
-  top: 4vh;
-  left: -2vw;
+  top: 5vh;
   background-color: #3c2a1e;
   color: #f6efe6;
   border-radius: 0% 5% 5% 0%;
+  z-index: 2;
 }
 
 .panel-kiri label {
@@ -74,20 +75,20 @@ button:hover {
   background-color: #f6efe6;
 }
 
-#notebook {
-  width: 46vw;
-  height: 98vh;
+.notebook {
+  max-width: 46vw;
+  min-height: 98vh;
   position: relative;
-  left: 4vw;
+  left: -2vw;
   background-image: url("assets/img/notebook.png");
-  background-size: 75%;
-  background-position: left;
+  background-size: 73%;
+  background-position: top left;
   background-repeat: no-repeat;
+  z-index: 1;
   /* max-width: 755px;
   max-height: 1355px;  */
 }
 
-/* Panel kanan: halaman buku catatan untuk daftar lagu */
 .panel-kanan {
   width: 40vw;
   height: 88vh;
@@ -125,7 +126,29 @@ button:hover {
 }
 
 @media (max-width: 820px) {
-  .box {
-    grid-template-columns: 1fr;
+  html, body {
+    min-height: 100%;
+    margin: 0;
   }
+
+  .wrapper {
+    height: auto;
+    grid-template-columns: minmax(0, 1fr);
+    background-image: url("assets/img/desk-v.jpg");
+    background-size: cover;
+    background-position: center top;
+    background-repeat: no-repeat;
+    gap: 10vh;
+  }
+
+  .notebook {
+    min-width: 0;
+    max-width: 90%;
+    height: auto;
+    max-height: none;
+    position: relative;
+    left: 0vw;
+  }
+
+  
 }
