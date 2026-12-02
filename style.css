@@ -2,6 +2,10 @@
   box-sizing: border-box;
 }
 
+*::-webkit-scrollbar {
+  display: none;
+}
+
 body {
   margin: 0;
   font-family: "Trebuchet MS", Arial, sans-serif;
@@ -19,39 +23,70 @@ body {
   background-repeat: no-repeat;
   display: grid;
   gap: 0vw;
+  grid-template-areas: "hasil input";
   grid-template-columns: 1fr 1.25fr;
   align-items: start;
 }
 
 .panel-kiri {
+  grid-area: hasil;
   margin: 0;
+  padding-bottom: 2vh;
   width: 50vw;
   height: 92vh;
   position: relative;
   top: 5vh;
+  /* left: 0,1vw; */
   background-color: #3c2a1e;
   color: #f6efe6;
   border-radius: 0% 5% 5% 0%;
+  word-wrap: break-word;
+  overflow: scroll;
   z-index: 2;
 }
 
-.panel-kiri label {
+.notebook {
+  max-width: 46vw;
+  min-height: 98vh;
+  position: relative;
+  left: -2vw;
+  background-image: url("assets/img/notebook.png");
+  background-size: 73%;
+  background-position: top left;
+  background-repeat: no-repeat;
+  z-index: 1;
+  /* max-width: 755px;
+  max-height: 1355px;  */
+}
+
+.panel-kanan {
+  grid-area: input;
+  width: 40vw;
+  height: 88vh;
+  position: relative;
+  top: 10vh;
+  padding: 2vw 0vw 0vw 6vw;
+}
+
+.panel-kanan label {
   display: block;
   margin-top: 10px;
   margin-bottom: 4px;
   font-size: 14px;
 }
 
-.panel-kiri input[type="text"],
-.panel-kiri input[type="number"],
-.panel-kiri textarea {
-  width: 100%;
+.panel-kanan input[type="text"],
+.panel-kanan input[type="number"],
+.panel-kanan textarea {
+  width: 70%;
+  max-width: 70vw;
   padding: 8px 10px;
   border-radius: 6px;
   border: 1px solid #b5977d;
   background-color: #fdf9f2;
   color: #1f1916;
   font-family: inherit;
+  resize: none;
 }
 
 .aksi-form {
@@ -75,29 +110,11 @@ button:hover {
   background-color: #f6efe6;
 }
 
-.notebook {
-  max-width: 46vw;
-  min-height: 98vh;
-  position: relative;
-  left: -2vw;
-  background-image: url("assets/img/notebook.png");
-  background-size: 73%;
-  background-position: top left;
-  background-repeat: no-repeat;
-  z-index: 1;
-  /* max-width: 755px;
-  max-height: 1355px;  */
-}
-
-.panel-kanan {
-  width: 40vw;
-  height: 88vh;
-  position: relative;
-  top: 10vh;
-  padding: 4vw 0vw 0vw 5vw;
-}
-
 .pesan-error {
+  width: 90%;
+  position: relative;
+  top: 2vh;
+  left: 2vw;
   margin: 0 0 14px;
   padding: 10px 12px;
   border-radius: 6px;
@@ -129,16 +146,32 @@ button:hover {
   html, body {
     min-height: 100%;
     margin: 0;
+    overflow-x: hidden;
   }
 
   .wrapper {
     height: auto;
+    grid-template-areas:
+        "input"
+        "hasil";
     grid-template-columns: minmax(0, 1fr);
     background-image: url("assets/img/desk-v.jpg");
     background-size: cover;
     background-position: center top;
     background-repeat: no-repeat;
-    gap: 10vh;
+    gap: 0vh;
+  }
+
+  .panel-kiri {
+    width: 80vw;
+    position: relative;
+    top: 0;
+    left: 0;
+    z-index: 0;
+  }
+
+  .panel-kiri::-webkit-scrollbar {
+    display: none;
   }
 
   .notebook {
@@ -150,5 +183,31 @@ button:hover {
     left: 0vw;
   }
 
-  
+  .panel-kanan {
+    width: 58vw;
+    height: 88vh;
+    position: relative;
+    top: 10vh;
+    padding: 2vw 0vw 0vw 10vw;
+  }
+
+  .panel-kanan label {
+    display: block;
+    margin-top: 10px;
+    margin-bottom: 4px;
+    font-size: 14px;
+  }
+
+  .panel-kanan input[type="text"],
+  .panel-kanan input[type="number"],
+  .panel-kanan textarea {
+    width: 100%;
+    max-height: 5.5vh;
+    padding: 8px 10px;
+    border-radius: 6px;
+    border: 1px solid #b5977d;
+    background-color: #fdf9f2;
+    color: #1f1916;
+    font-family: inherit;
+  }
 }

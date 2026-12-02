@@ -131,7 +131,6 @@
           <input type="number" name="lagu[nilai]" placeholder="nilai" min="1" max="5">
           <br>
           <label>Masukkan Ulasan</label>
-          <br>  
           <textarea name="lagu[ulasan]" placeholder="ulasan" rows="4" cols="45"></textarea>
           <br>
           <div class="aksi-form">
