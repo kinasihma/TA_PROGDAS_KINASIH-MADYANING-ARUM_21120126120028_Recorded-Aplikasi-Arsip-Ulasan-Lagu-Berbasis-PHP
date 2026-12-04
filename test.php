@@ -1,5 +1,5 @@
 <?php
-
+// membuat class lagu
   class lagu {
     private $judul;
     private $album;
@@ -40,14 +40,39 @@
     public function getUlasan() {
       return $this->ulasan;
     }
+
     public function tampilkanLagu() {
+      $coverUrl = trim($this->cover);
+
+      $rating = max(0, min(5, (int) ($this->nilai ?? 0)));
+      $stars = $rating > 0
+        ? str_repeat('★', $rating) . str_repeat('☆', 5 - $rating) . " ({$rating}/5)"
+        : "Belum dinilai";
+      
       echo "<div class='item-lagu'>";
       echo "<h3>" . htmlspecialchars($this->judul) . "</h3>";
       echo "<p><strong>Album:</strong> " . htmlspecialchars($this->album) . "</p>";
       echo "<p><strong>Artist:</strong> " . htmlspecialchars($this->artist) . "</p>";
-      echo "<p><strong>Cover:</strong> " . htmlspecialchars($this->cover) . "</p>";
-      echo "<p><strong>Nilai:</strong> " . htmlspecialchars($this->nilai) . "</p>";
+
+      if ($coverUrl !== '') {
+        echo "<img class='cover' src='" . htmlspecialchars($coverUrl, ENT_QUOTES, 'UTF-8') . "' alt='Cover " . htmlspecialchars($this->judul, ENT_QUOTES, 'UTF-8') . "'>";
+      }
+
+      echo "<p><strong>Nilai:</strong> <span class='bintang'>" . htmlspecialchars($stars, ENT_QUOTES, 'UTF-8') . "</span></p>";
       echo "<p><strong>Ulasan:</strong> " . nl2br(htmlspecialchars($this->ulasan)) . "</p>";
+      echo "</div>";
+    }
+
+    public function vinylGallery() {
+      $coverUrl = trim($this->cover);
+      $fallbackImg = "assets/img/fallback-img.webp";
+      $imgSrc = $coverUrl !== '' ? $coverUrl : $fallbackImg;
+
+      $labelText = trim($this->artist) !== '' ? $this->artist . " - " . $this->judul : $this->judul;
+
+      echo ("<div class='vinyl'>");
+      echo "<img class='cover' src='" . htmlspecialchars($imgSrc, ENT_QUOTES, 'UTF-8') . "' alt='Cover " . htmlspecialchars($this->judul, ENT_QUOTES, 'UTF-8') . "'>";
+      echo "<div class='title'>" . htmlspecialchars($labelText, ENT_QUOTES, 'UTF-8') . "</div>";
       echo "</div>";
     }
   }
@@ -95,52 +120,108 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="style.css" type="text/css" media="all">
-    <title>Document</title>
+    <title>Your archive</title>
 </head>
 <body>
   <div class="wrapper">
-    <div class="panel-kiri">
-      <?php
-        if (!empty($_SESSION['error'])) {
-          echo "<p class='pesan-error'>" . htmlspecialchars($_SESSION['error']) . "</p>";
-          unset($_SESSION['error']);
-        }
+    <div class="panel-kiri mode-list" id="panelKiri">
+      <div class="panel-kiri-header">
+        <span class="arsip-count">Arsip Lagu (<?php echo count($_SESSION['arsip']); ?>)</span>
+        <button type="button" id="btnToggleView" class="btn-toggle-view">
+          Tampilan: Vinyl Gallery
+        </button>
+      </div>
 
-        foreach (array_reverse($_SESSION['arsip']) as $lagu) {
-          $lagu->tampilkanLagu();
-        }
-      ?>
+      <?php if (empty($_SESSION['arsip'])): ?>
+        <p class="empty-arsip">Belum ada lagu tersimpan.</p>
+      <?php else: ?>
+        <!-- Tampilan 1: Vinyl Gallery -->
+        <div id="vinyl-gallery" class="view-vinyl">
+          <?php
+            foreach ($_SESSION['arsip'] as $lagu) {
+              $lagu->vinylGallery();
+            }
+          ?>
+        </div>
+
+        <!-- Tampilan 2: List -->
+        <div class="arsip-list view-list">
+          <?php
+            foreach (array_reverse($_SESSION['arsip']) as $lagu) {
+              $lagu->tampilkanLagu();
+            }
+          ?>
+        </div>
+      <?php endif; ?>
     </div>
 
     <div class="notebook">
       <div class="panel-kanan">
         <form method="post" action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]);?>">
           <label>Masukkan Judul Lagu</label>
-          <input type="text" name="lagu[judul]" placeholder="judul" autocomplete="off">
-          <br>
+          <input type="text" name="lagu[judul]" placeholder="judul" autocomplete="off"><br>
+          
           <label>Masukkan Nama Album</label>
-          <input type="text" name="lagu[album]" placeholder="album" autocomplete="off">
-          <br>
+          <input type="text" name="lagu[album]" placeholder="album" autocomplete="off"><br>
+
           <label>Masukkan Nama Artist</label>
-          <input type="text" name="lagu[artist]" placeholder="artist" autocomplete="off">
-          <br>
+          <input type="text" name="lagu[artist]" placeholder="artist" autocomplete="off"><br>
+
           <label>Masukkan URL Cover</label>
-          <input type="text" name="lagu[cover]" placeholder="https://contoh.com" autocomplete="off">
+          <input type="url" id="urlImage" name="lagu[cover]" placeholder="https://contoh.jpg" autocomplete="off"><br>
+
           <br>
-          <label>Masukkan Nilai</label>
-          <input type="number" name="lagu[nilai]" placeholder="nilai" min="1" max="5">
+          <div class="star-rating">
+            <input type="radio" id="star-5" name="lagu[nilai]" value="5"><label for="star-5" title="5 bintang">★</label>
+            <input type="radio" id="star-4" name="lagu[nilai]" value="4"><label for="star-4" title="4 bintang">★</label>
+            <input type="radio" id="star-3" name="lagu[nilai]" value="3"><label for="star-3" title="3 bintang">★</label>
+            <input type="radio" id="star-2" name="lagu[nilai]" value="2"><label for="star-2" title="2 bintang">★</label>
+            <input type="radio" id="star-1" name="lagu[nilai]" value="1"><label for="star-1" title="1 bintang">★</label>
+          </div>
           <br>
+
           <label>Masukkan Ulasan</label>
-          <textarea name="lagu[ulasan]" placeholder="ulasan" rows="4" cols="45"></textarea>
-          <br>
+          <textarea name="lagu[ulasan]" placeholder="ulasan" rows="4" cols="45"></textarea><br>
+
           <div class="aksi-form">
-            <button type="submit" name="tambah">Simpan</button>
-            <button type="submit" name="hapus">Hapus Lagu Teratas</button>
+            <button type="submit" name="tambah" id="tambah" class="btn-img" title="Simpan Lagu">
+              <img src="assets/img/pencil.png" alt="Simpan">
+              Simpan
+            </button>
+            
+            <button type="submit" name="hapus" id="hapus" class="btn-img" title="Hapus Lagu Teratas">
+              <img src="assets/img/eraser.png" alt="Hapus Lagu Teratas">
+              Hapus Lagu Teratas
+            </button>
           </div>
         </form>
       </div>
     </div>
   </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      // toggle tampilan List / Vinyl Gallery di panel kiri
+      const panelKiri = document.getElementById("panelKiri");
+      const btnToggleView = document.getElementById("btnToggleView");
+
+      if (panelKiri && btnToggleView) {
+        btnToggleView.addEventListener("click", function () {
+          const isList = panelKiri.classList.contains("mode-list");
+
+          if (isList) {
+            panelKiri.classList.remove("mode-list");
+            panelKiri.classList.add("mode-vinyl");
+            btnToggleView.textContent = "Tampilan: List";
+          } else {
+            panelKiri.classList.remove("mode-vinyl");
+            panelKiri.classList.add("mode-list");
+            btnToggleView.textContent = "Tampilan: Vinyl Gallery";
+          }
+        });
+      }
+    });
+  </script>
 
 </body>
 </html>
