@@ -37,7 +37,6 @@ body {
   max-height: 92vh;
   position: relative;
   top: 5vh;
-  /* left: 0,1vw; */
   background-color: #3c2a1e;
   color: #f6efe6;
   border-radius: 0% 5% 5% 0%;
@@ -65,8 +64,6 @@ body {
   background-position: top left;
   background-repeat: no-repeat;
   z-index: 1;
-  /* max-width: 755px;
-  max-height: 1355px;  */
 }
 
 .panel-kanan {
@@ -162,7 +159,6 @@ body {
   background-color: rgba(246, 239, 230, 0.26);
 }
 
-/* Aturan tampil/sembunyi berdasarkan mode */
 .panel-kiri.mode-list #vinyl-gallery {
   display: none;
 }
@@ -190,7 +186,6 @@ body {
   left: 4px;
 }
 
-/* tombol untuk menambah lagu */
 .aksi-form {
   display: flex;
   flex-wrap: wrap;

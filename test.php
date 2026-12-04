@@ -1,5 +1,5 @@
 <?php
-// membuat class lagu
+
   class lagu {
     private $judul;
     private $album;
@@ -135,7 +135,6 @@
       <?php if (empty($_SESSION['arsip'])): ?>
         <p class="empty-arsip">Belum ada lagu tersimpan.</p>
       <?php else: ?>
-        <!-- Tampilan 1: Vinyl Gallery -->
         <div id="vinyl-gallery" class="view-vinyl">
           <?php
             foreach ($_SESSION['arsip'] as $lagu) {
@@ -144,7 +143,6 @@
           ?>
         </div>
 
-        <!-- Tampilan 2: List -->
         <div class="arsip-list view-list">
           <?php
             foreach (array_reverse($_SESSION['arsip']) as $lagu) {
@@ -201,7 +199,6 @@
 
   <script>
     document.addEventListener("DOMContentLoaded", function () {
-      // toggle tampilan List / Vinyl Gallery di panel kiri
       const panelKiri = document.getElementById("panelKiri");
       const btnToggleView = document.getElementById("btnToggleView");
 
