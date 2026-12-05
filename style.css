@@ -144,7 +144,7 @@ body {
   font-weight: 700;
 }
 
-.btn-toggle-view {
+.btn-toggle-view, .btn-edit-lagu {
   padding: 6px 12px;
   border: 1px solid rgba(246, 239, 230, 0.45);
   border-radius: 999px;
@@ -155,7 +155,7 @@ body {
   cursor: pointer;
 }
 
-.btn-toggle-view:hover {
+.btn-toggle-view:hover, .btn-edit-lagu:hover {
   background-color: rgba(246, 239, 230, 0.26);
 }
 
@@ -331,7 +331,7 @@ button:hover {
   bottom: -26px;
   left: 0;
   width: max-content;
-  max-width: 240px;
+  max-width: 400px;
   text-align: center;
   font-size: 13px;
   color: #f6efe6;

@@ -41,7 +41,7 @@
       return $this->ulasan;
     }
 
-    public function tampilkanLagu() {
+    public function tampilkanLagu($index = null) {
       $coverUrl = trim($this->cover);
 
       $rating = max(0, min(5, (int) ($this->nilai ?? 0)));
@@ -60,6 +60,19 @@
 
       echo "<p><strong>Nilai:</strong> <span class='bintang'>" . htmlspecialchars($stars, ENT_QUOTES, 'UTF-8') . "</span></p>";
       echo "<p><strong>Ulasan:</strong> " . nl2br(htmlspecialchars($this->ulasan)) . "</p>";
+
+      if ($index !== null) {
+        echo "<button type='button' class='btn-edit-lagu'"
+          . " data-index='" . (int) $index . "'"
+          . " data-judul='" . htmlspecialchars((string) $this->judul, ENT_QUOTES, 'UTF-8') . "'"
+          . " data-album='" . htmlspecialchars((string) $this->album, ENT_QUOTES, 'UTF-8') . "'"
+          . " data-artist='" . htmlspecialchars((string) $this->artist, ENT_QUOTES, 'UTF-8') . "'"
+          . " data-cover='" . htmlspecialchars((string) $this->cover, ENT_QUOTES, 'UTF-8') . "'"
+          . " data-nilai='" . (int) $rating . "'"
+          . " data-ulasan='" . htmlspecialchars((string) $this->ulasan, ENT_QUOTES, 'UTF-8') . "'"
+          . ">Edit Lagu</button>";
+      }
+
       echo "</div>";
     }
 
@@ -83,21 +96,30 @@
 
   if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (isset($_POST['tambah'])) {
-      if (trim($_POST['lagu']['judul'] ?? '') === '' || trim($_POST['lagu']['artist'] ?? '') === ''){
+      $judul = trim((string) ($_POST['lagu']['judul'] ?? ''));
+      $artist = trim((string) ($_POST['lagu']['artist'] ?? ''));
+
+      if ($judul === '' || $artist === '') {
         $_SESSION['error'] = "Isi dengan lengkap.";
       } else {
-        $lagu = new lagu(
-          $_POST['lagu']['judul'] ?? '',
-          $_POST['lagu']['album'] ?? '',
-          $_POST['lagu']['artist'] ?? '',
-          $_POST['lagu']['cover'] ?? '',
+        $laguBaru = new lagu(
+          $judul,
+          trim((string) ($_POST['lagu']['album'] ?? '')),
+          $artist,
+          trim((string) ($_POST['lagu']['cover'] ?? '')),
           $_POST['lagu']['nilai'] ?? '',
-          $_POST['lagu']['ulasan'] ?? ''
+          trim((string) ($_POST['lagu']['ulasan'] ?? ''))
         );
 
-        $daftar_lagu = $_SESSION['arsip'];
-        $daftar_lagu[] = $lagu;
-        $_SESSION['arsip'] = $daftar_lagu;
+        $editIdx = filter_input(INPUT_POST, 'edit_index', FILTER_VALIDATE_INT);
+
+        if ($editIdx !== false && $editIdx !== null && isset($_SESSION['arsip'][$editIdx])) {
+          $_SESSION['arsip'][$editIdx] = $laguBaru;
+        } else {
+          $daftar_lagu = $_SESSION['arsip'];
+          $daftar_lagu[] = $laguBaru;
+          $_SESSION['arsip'] = $daftar_lagu;
+        }
       }
     }
 
@@ -120,7 +142,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="style.css" type="text/css" media="all">
-    <title>Your archive</title>
+    <title>Document</title>
 </head>
 <body>
   <div class="wrapper">
@@ -145,8 +167,8 @@
 
         <div class="arsip-list view-list">
           <?php
-            foreach (array_reverse($_SESSION['arsip']) as $lagu) {
-              $lagu->tampilkanLagu();
+            foreach (array_reverse($_SESSION['arsip'], true) as $idx => $lagu) {
+              $lagu->tampilkanLagu($idx);
             }
           ?>
         </div>
@@ -156,6 +178,8 @@
     <div class="notebook">
       <div class="panel-kanan">
         <form method="post" action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]);?>">
+          <input type="hidden" name="edit_index" id="editIndex" value="">
+
           <label>Masukkan Judul Lagu</label>
           <input type="text" name="lagu[judul]" placeholder="judul" autocomplete="off"><br>
           
@@ -217,6 +241,29 @@
           }
         });
       }
+
+      const form = document.querySelector(".panel-kanan form");
+      const editLagu = document.getElementById("editIndex");
+      const btnSubmit = document.getElementById("tambah");
+
+      document.querySelectorAll(".btn-edit-lagu").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (!form || !editLagu) return;
+
+          editLagu.value = btn.dataset.index || "";
+          form.querySelector('input[name="lagu[judul]"]').value = btn.dataset.judul || "";
+          form.querySelector('input[name="lagu[album]"]').value = btn.dataset.album || "";
+          form.querySelector('input[name="lagu[artist]"]').value = btn.dataset.artist || "";
+          form.querySelector('input[name="lagu[cover]"]').value = btn.dataset.cover || "";
+          form.querySelector('textarea[name="lagu[ulasan]"]').value = btn.dataset.ulasan || "";
+
+          const starRadio = form.querySelector(`input[name="lagu[nilai]"][value="${btn.dataset.nilai}"]`);
+          if (starRadio) starRadio.checked = true;
+
+          if (btnSubmit) btnSubmit.title = "Simpan Perubahan";
+          form.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        });
+      });
     });
   </script>
 
